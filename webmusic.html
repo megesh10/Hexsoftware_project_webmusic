@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Music Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f7f7f7;
+      color: #333;
+    }
+    .player {
+      background: white;
+      padding: 20px;
+      margin: 50px auto;
+      width: 350px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .playlist {
+      text-align: left;
+      margin-top: 15px;
+    }
+    .playlist li {
+      cursor: pointer;
+      padding: 5px;
+    }
+    .playlist li:hover {
+      background: #eee;
+    }
+    .controls button {
+      margin: 10px;
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .progress {
+      width: 100%;
+    }
+    .volume {
+      margin-top: 10px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player">
+    <h2>🎶 Web Music Player</h2>
+    <p id="song-title">Select a song</p>
+
+    <!-- Progress Bar -->
+    <input type="range" id="progress" class="progress" value="0">
+
+    <!-- Controls -->
+    <div class="controls">
+      <button onclick="prevSong()">⏮ Prev</button>
+      <button onclick="togglePlay()">▶ Play/Pause</button>
+      <button onclick="nextSong()">⏭ Next</button>
+    </div>
+
+    <!-- Volume Control -->
+    <input type="range" id="volume" class="volume" min="0" max="1" step="0.1" value="1">
+
+    <!-- Playlist -->
+    <h3>Playlist</h3>
+    <ul class="playlist" id="playlist"></ul>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    const songs = [
+      { title: "Song 1 - Demo", src: "song1.mp3" },
+      { title: "Song 2 - Demo", src: "song2.mp3" },
+      { title: "Song 3 - Demo", src: "song3.mp3" }
+    ];
+
+    const audio = document.getElementById("audio");
+    const songTitle = document.getElementById("song-title");
+    const progress = document.getElementById("progress");
+    const volume = document.getElementById("volume");
+    const playlistEl = document.getElementById("playlist");
+
+    let currentSong = 0;
+
+    // Load Playlist
+    songs.forEach((song, index) => {
+      let li = document.createElement("li");
+      li.textContent = song.title;
+      li.onclick = () => loadSong(index);
+      playlistEl.appendChild(li);
+    });
+
+    function loadSong(index) {
+      currentSong = index;
+      audio.src = songs[currentSong].src;
+      songTitle.textContent = songs[currentSong].title;
+      audio.play();
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    }
+
+    function nextSong() {
+      currentSong = (currentSong + 1) % songs.length;
+      loadSong(currentSong);
+    }
+
+    function prevSong() {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong);
+    }
+
+    // Progress Bar Update
+    audio.addEventListener("timeupdate", () => {
+      progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+    });
+
+    progress.addEventListener("input", () => {
+      audio.currentTime = (progress.value / 100) * audio.duration;
+    });
+
+    // Volume Control
+    volume.addEventListener("input", () => {
+      audio.volume = volume.value;
+    });
+  </script>
+
+</body>
+</html>
